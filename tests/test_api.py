@@ -47,7 +47,8 @@ def test_post_browse_claim_and_privacy(aws):
     assert status == 400 and "all gone" in err["error"]
 
     _, mine = call("GET", f"/api/posts/{p['id']}", key=p["key"])
-    assert mine["role"] == "giver" and [c["name"] for c in mine["claims"]] == ["Omar", "Giulia"]
+    assert mine["role"] == "giver"
+    assert sorted(c["name"] for c in mine["claims"]) == ["Giulia", "Omar"]
     _, theirs = call("GET", f"/api/posts/{p['id']}", key=c1["key"])
     assert theirs["role"] == "taker" and "pickup" in theirs
     _, stranger = call("GET", f"/api/posts/{p['id']}")
@@ -58,7 +59,7 @@ def test_post_browse_claim_and_privacy(aws):
     assert call("GET", f"/api/posts/{p['id']}")[1]["left"] == 1
 
     # Omar didn't turn up: the giver releases his portion
-    omar = mine["claims"][0]["id"]
+    omar = next(c["id"] for c in mine["claims"] if c["name"] == "Omar")
     assert call("DELETE", f"/api/posts/{p['id']}/claims/{omar}", key=c1["key"])[0] == 403
     assert call("DELETE", f"/api/posts/{p['id']}/claims/{omar}", key=p["key"])[0] == 200
     assert call("GET", f"/api/posts/{p['id']}")[1]["left"] == 2

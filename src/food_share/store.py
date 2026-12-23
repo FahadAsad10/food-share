@@ -205,7 +205,9 @@ def claim(post_id: str, name: str) -> str:
                             "SK": {"S": f"CLAIM#{_hash(key)[:16]}"},
                             "name": {"S": name},
                             "key_hash": {"S": _hash(key)},
-                            "at": {"N": str(int(time.time()))},
+                            "at": {
+                                "N": str(time.time_ns() // 1_000_000)
+                            },  # ms, keeps order within a second
                             "expires_at": {"N": str(int(post["expires_at"]))},
                         },
                     }
