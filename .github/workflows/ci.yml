@@ -21,3 +21,23 @@ jobs:
         run: pytest -q
       - name: Check the CloudFormation template
         run: cfn-lint template.yaml
+
+  cloudflare:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Tests (routes and jobs against a SQLite stand-in for D1)
+        run: npx vitest run
+      - name: End-to-end in the real Workers runtime (wrangler dev, local D1)
+        run: node test/smoke.mjs

@@ -28,7 +28,7 @@
 <main class="wrap">
   <p class="demo-note" id="demoNote" hidden>
     This is the demo copy, with made-up posts around Ancona. What you post stays in this browser.
-    The real one runs on AWS (Lambda, DynamoDB, S3, Rekognition). <a href="https://github.com/FahadAsad10/food-share">Code on GitHub</a>.
+    The full version keeps your data on a server and deploys to Cloudflare Workers or AWS. <a href="https://github.com/FahadAsad10/food-share">Code on GitHub</a>.
   </p>
 
   <section data-view="browse" hidden>
@@ -85,7 +85,7 @@
       <label>Pickup details, only for people who take some<textarea id="gPickup" maxlength="300" rows="2" required placeholder="Via Giordano Bruno 12, ring 'Rossi'. I'm home after 18:00."></textarea></label>
       <div class="grid">
         <label>Your first name<input id="gGiver" maxlength="30" required autocomplete="given-name"></label>
-        <label>A photo <span class="opt">(optional, checked before it's shown)</span><input id="gPhoto" type="file" accept="image/*"></label>
+        <label>A photo <span class="opt">(optional)</span><input id="gPhoto" type="file" accept="image/*"></label>
       </div>
       <div class="loc-line"><button type="button" id="gLoc">Use my location</button><span class="small" id="gLocMsg">Or it uses the city picked on the first page.</span></div>
       <div class="actions"><button class="primary" type="submit" id="giveBtn">Post it</button><span class="msg" id="giveMsg" role="status"></span></div>
@@ -106,7 +106,7 @@
 </main>
 
 <footer class="wrap foot">
-  <span>Made by <a href="https://fahadasad10.github.io/">Fahad Asad</a>. Runs on AWS Lambda, API Gateway, DynamoDB, S3 and Rekognition.</span>
+  <span>Made by <a href="https://fahadasad10.github.io/">Fahad Asad</a>. <a href="https://github.com/FahadAsad10/food-share">Code on GitHub</a>.</span>
 </footer>
 
 <script src="demo.js"></script>

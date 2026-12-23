@@ -67,7 +67,7 @@
       body.append(el("div", "when", untilText(p.until)), tagRow(p.tags));
       let ph;
       if (p.photo_url) { ph = el("img", "ph"); ph.src = p.photo_url; ph.alt = ""; ph.loading = "lazy"; }
-      else ph = el("div", "ph none", p.photo === "uploading" ? "checking" : "no photo");
+      else ph = el("div", "ph none", p.photo === "uploading" ? "photo on its way" : "no photo");
       c.append(body, ph); box.append(c);
     }
     $("noPosts").hidden = r.posts.length > 0;

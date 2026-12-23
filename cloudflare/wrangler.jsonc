@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "food-share",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // The page is the same static folder the AWS version and the GitHub Pages demo use.
+  "assets": {
+    "directory": "../src/food_share/static",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/index.html", "/api/*"]
+  },
+  // No ids: the first deploy creates the database and the photo store and links them.
+  "d1_databases": [{ "binding": "DB", "database_name": "food-share" }],
+  "kv_namespaces": [{ "binding": "PHOTOS" }],
+  // Once a day, remove posts whose pickup time ended more than an hour ago.
+  "triggers": { "crons": ["15 3 * * *"] },
+  "observability": { "enabled": true }
+}

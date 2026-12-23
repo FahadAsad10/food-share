@@ -1,4 +1,4 @@
-// Stand-in for the AWS API on the demo copy: made-up posts around Ancona, kept in localStorage.
+// Stand-in for the real API on the demo copy: made-up posts around Ancona, kept in localStorage.
 (function () {
   const KEY = "food-demo-db";
   const TAGS = ["vegetarian", "vegan", "halal", "gluten free", "contains nuts", "contains dairy", "homemade"];

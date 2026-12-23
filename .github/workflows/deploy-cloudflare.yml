@@ -1,0 +1,41 @@
+name: Deploy to Cloudflare
+
+# Runs on every push to main once the repository has a CLOUDFLARE_API_TOKEN secret,
+# or by hand from the Actions tab. Without the secret it does nothing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy-cloudflare
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Not connected to Cloudflare yet
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::notice::Add a CLOUDFLARE_API_TOKEN repository secret to deploy this to Cloudflare."
+      - uses: actions/checkout@v5
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: actions/setup-node@v5
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+      - name: Install and test
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: cloudflare
+        run: npm ci && npx vitest run
+      - name: Deploy (the first run also creates the database)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: cloudflare
+        run: |
+          if [ -n "$ACCOUNT_ID" ]; then export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID"; fi
+          npx wrangler deploy 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "### Live at $url" >> "$GITHUB_STEP_SUMMARY"
