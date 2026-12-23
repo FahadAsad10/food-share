@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-mode="demo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Share: give away food before it goes off</title>
+<meta name="description" content="Post the food you won't get through. Neighbours nearby take a portion and pick it up. Posts disappear when the food would.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="food.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Food Share</a>
+    <nav class="nav">
+      <a href="#" data-nav="browse">Near me</a>
+      <a href="#give" data-nav="give">Give food</a>
+      <a href="#mine" data-nav="mine">Mine</a>
+    </nav>
+    <span class="where" id="where"></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="demo-note" id="demoNote" hidden>
+    This is the demo copy, with made-up posts around Ancona. What you post stays in this browser.
+    The real one runs on AWS (Lambda, DynamoDB, S3, Rekognition). <a href="https://github.com/FahadAsad10/food-share">Code on GitHub</a>.
+  </p>
+
+  <section data-view="browse" hidden>
+    <div class="intro">
+      <h1>Food going spare <em>near you.</em></h1>
+      <p class="lede">Half a lasagne, a bag of bread from the bakery at closing, the yoghurts you bought before a trip.
+        People nearby post it here, you say you'll take a portion, and you get the pickup details.
+        Posts disappear when the food would.</p>
+    </div>
+    <div class="locbar">
+      <button type="button" class="primary" id="useLoc">Use my location</button>
+      <span class="or">or</span>
+      <select id="place" aria-label="Pick a city">
+        <option value="">pick a city</option>
+        <option value="43.6158,13.5189">Ancona</option>
+        <option value="45.4642,9.1900">Milano</option>
+        <option value="41.9028,12.4964">Roma</option>
+        <option value="44.4949,11.3426">Bologna</option>
+        <option value="45.0703,7.6869">Torino</option>
+        <option value="40.8518,14.2681">Napoli</option>
+      </select>
+      <select id="radius" aria-label="How far">
+        <option value="1">within 1 km</option>
+        <option value="3" selected>within 3 km</option>
+        <option value="5">within 5 km</option>
+      </select>
+      <span class="small" id="locMsg"></span>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="empty" id="noPosts" hidden>Nothing nearby right now. Food comes and goes fast; look again this evening, or <a href="#give">post something</a>.</p>
+  </section>
+
+  <section data-view="give" hidden>
+    <form id="giveForm" class="give">
+      <h1>Give food away</h1>
+      <p class="lede small-lede">Only what's still good to eat. People see the area and roughly how far away it is.
+        The exact pickup details are shown only to the people who take a portion.</p>
+      <div class="grid">
+        <label>What is it<input id="gTitle" maxlength="70" required placeholder="Half a tray of vegetable lasagne"></label>
+        <label>Portions<input id="gPortions" type="number" min="1" max="50" value="2" required></label>
+      </div>
+      <label>A bit more <span class="opt">(optional)</span><textarea id="gDetails" maxlength="400" rows="2" placeholder="Made yesterday, kept in the fridge. Bring a container."></textarea></label>
+      <fieldset class="tags" id="gTags"><legend>Tags</legend></fieldset>
+      <div class="grid">
+        <label>Area people see<input id="gArea" maxlength="60" required placeholder="Piano San Lazzaro"></label>
+        <label>Can be picked up until
+          <select id="gUntil">
+            <option value="1">in 1 hour</option><option value="2">in 2 hours</option><option value="3" selected>in 3 hours</option>
+            <option value="6">in 6 hours</option><option value="12">in 12 hours</option><option value="24">tomorrow, same time</option>
+            <option value="48">in 2 days</option>
+          </select>
+        </label>
+      </div>
+      <label>Pickup details, only for people who take some<textarea id="gPickup" maxlength="300" rows="2" required placeholder="Via Giordano Bruno 12, ring 'Rossi'. I'm home after 18:00."></textarea></label>
+      <div class="grid">
+        <label>Your first name<input id="gGiver" maxlength="30" required autocomplete="given-name"></label>
+        <label>A photo <span class="opt">(optional, checked before it's shown)</span><input id="gPhoto" type="file" accept="image/*"></label>
+      </div>
+      <div class="loc-line"><button type="button" id="gLoc">Use my location</button><span class="small" id="gLocMsg">Or it uses the city picked on the first page.</span></div>
+      <div class="actions"><button class="primary" type="submit" id="giveBtn">Post it</button><span class="msg" id="giveMsg" role="status"></span></div>
+    </form>
+  </section>
+
+  <section data-view="post" hidden>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <section data-view="mine" hidden>
+    <h1 class="h-list">Mine</h1>
+    <h2 class="sub">What I'm giving</h2>
+    <div id="myGiving"></div>
+    <h2 class="sub">What I'm picking up</h2>
+    <div id="myTaking"></div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>Made by <a href="https://fahadasad10.github.io/">Fahad Asad</a>. Runs on AWS Lambda, API Gateway, DynamoDB, S3 and Rekognition.</span>
+</footer>
+
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
