@@ -9,6 +9,8 @@ A lot of that is perfectly good on the day it's thrown out. Food Share is a smal
 post what you have, neighbours say they'll take a portion, and they get the pickup details.
 Posts disappear when the food would.
 
+**Live:** https://food-share.m-fahadasadshaikh.workers.dev (runs on Cloudflare Workers' free plan)
+
 **Try the demo:** https://fahadasad10.github.io/food-share/ (made-up posts around Ancona, kept in your browser)
 
 ![What's near me](docs/near-me.png)
